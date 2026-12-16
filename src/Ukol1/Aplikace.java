@@ -1,44 +1,54 @@
 package Ukol1;
 
-import java.io.EOFException;
+import javafx.application.Application;
+import javafx.concurrent.Task;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ProgressIndicator;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
+
 import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public class Aplikace {
-    public void run() {
-        try {
-            Konzole konzole = new Konzole();
-            UzivatelSluzba sluzba = new UzivatelSluzba(new UzivatelRepository());
-            PridejUzivatele pridani = new PridejUzivatele(sluzba, konzole);
-            VyhledejUzivatele hledani = new VyhledejUzivatele(sluzba, konzole);
-            OdeberUzivatele odebrani = new OdeberUzivatele(sluzba, konzole);
+public class Aplikace extends Application {
+    private final ExecutorService executor = Executors.newFixedThreadPool(2, runnable -> {
+        Thread thread = new Thread(runnable, "uzivatele-worker");
+        thread.setDaemon(true);
+        return thread;
+    });
 
-            while (true) {
-                System.out.println("\nPřidat uživatele   1");
-                System.out.println("Vyhledat uživatele 2");
-                System.out.println("Odebrat uživatele  3");
-                System.out.println("Ukončit            4");
+    @Override
+    public void start(Stage stage) {
+        stage.setTitle("Správa uživatelů");
+        stage.setMinWidth(680);
+        stage.setMinHeight(480);
+        VBox nacitani = new VBox(14, new ProgressIndicator(), new Label("Načítám uživatele…"));
+        nacitani.setStyle("-fx-alignment: center;");
+        stage.setScene(new Scene(new StackPane(nacitani), 820, 560));
+        stage.show();
 
-                String vstup = konzole.ctiRadek("Volba: ");
-                if (vstup == null) {
-                    return;
-                }
-
-                switch (vstup.trim()) {
-                    case "1" -> pridani.run();
-                    case "2" -> hledani.run();
-                    case "3" -> odebrani.run();
-                    case "4" -> {
-                        System.out.println("Ukončuji aplikaci.");
-                        return;
-                    }
-                    default -> System.out.println("Neplatná volba.");
-                }
+        Task<UzivatelSluzba> nacteni = new Task<>() {
+            @Override
+            protected UzivatelSluzba call() throws IOException {
+                return new UzivatelSluzba(new UzivatelRepository());
             }
-        } catch (EOFException e) {
-            System.out.println("\nVstup byl ukončen.");
-        } catch (IOException e) {
-            System.err.println("Aplikaci se nepodařilo bezpečně spustit nebo uložit data: "
-                    + e.getMessage());
-        }
+        };
+        nacteni.setOnSucceeded(event -> stage.setScene(
+                new Scene(new UzivateleObrazovka(nacteni.getValue(), executor), 900, 620)));
+        nacteni.setOnFailed(event -> {
+            Throwable chyba = nacteni.getException();
+            Dialogy.zobrazChybu("Data se nepodařilo načíst",
+                    chyba == null ? "Neznámá chyba." : chyba.getMessage());
+            stage.close();
+        });
+        executor.execute(nacteni);
+    }
+
+    @Override
+    public void stop() {
+        executor.shutdownNow();
     }
 }

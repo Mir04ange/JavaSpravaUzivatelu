@@ -1,15 +1,22 @@
 # JavaSpravaUzivatelu
 
-Jednoduchá konzolová aplikace pro správu uživatelů.
+Desktopová aplikace pro správu uživatelů vytvořená v JavaFX.
 
 ## Spuštění
 
-Z kořenové složky projektu:
+Vyžaduje JDK 21 nebo novější a Maven. Z kořenové složky projektu:
 
 ```sh
-javac -d out src/Ukol1/*.java
-java -cp out Ukol1.Main
+mvn javafx:run
 ```
+
+Ve Windows lze aplikaci sestavit a spustit dvojklikem na `run.bat`.
+Na macOS lze použít `run.command` (případně jí nejdřív povolit spuštění
+příkazem `chmod +x run.command`). Vyžaduje JDK 21+. Pokud Maven není
+nainstalovaný, skript ho stáhne do uživatelské cache a ověří jeho SHA-512.
+
+V IntelliJ IDEA lze projekt otevřít jako Maven projekt a spustit cíl
+`javafx:run`.
 
 ## Ukládání a zabezpečení
 
@@ -20,5 +27,4 @@ přesunutí souboru, pokud ho souborový systém podporuje, a na systémech s PO
 oprávněními je datový soubor přístupný pouze vlastníkovi. Lokální datové soubory
 jsou v `.gitignore`.
 
-Při zadávání v běžném terminálu aplikace heslo nezobrazuje. Pokud prostředí
-skrytý vstup nepodporuje (například některá IDE), aplikace na to upozorní.
+Hesla se zadávají do skrytých polí a v přehledu se nikdy nezobrazují.

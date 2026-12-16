@@ -41,6 +41,10 @@ public class UzivatelSluzba {
         return uzivatele.stream().filter(u -> u.id() == id).findFirst();
     }
 
+    public List<Uzivatel> vsichni() {
+        return List.copyOf(uzivatele);
+    }
+
     public boolean odeber(int id) throws IOException {
         List<Uzivatel> aktualizovani = new ArrayList<>(uzivatele);
         boolean odstraneno = aktualizovani.removeIf(u -> u.id() == id);
