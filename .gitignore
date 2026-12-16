@@ -28,3 +28,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+# Local user records
+/src/Ukol1/uzivatele.txt
+/src/Ukol1/dalsi_id.txt

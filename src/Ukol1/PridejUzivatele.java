@@ -1,24 +1,35 @@
 package Ukol1;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Scanner;
+import java.util.Arrays;
 
 public class PridejUzivatele {
-    public void run(ArrayList<Uzivatel> uzivatele, Scanner scanner) {
-        System.out.print("Zadej jméno: ");
-        String name = scanner.nextLine();
-        System.out.print("Zadej heslo: ");
-        String password = scanner.nextLine();
+    private final UzivatelSluzba sluzba;
+    private final Konzole konzole;
+
+    public PridejUzivatele(UzivatelSluzba sluzba, Konzole konzole) {
+        this.sluzba = sluzba;
+        this.konzole = konzole;
+    }
+
+    public void run() throws IOException {
+        String jmeno = konzole.ctiRadek("Zadej jméno: ");
+        if (jmeno == null) {
+            return;
+        }
+
+        char[] heslo = konzole.ctiHeslo("Zadej heslo (alespoň 12 znaků): ");
+        if (heslo == null) {
+            return;
+        }
 
         try {
-            int id = ReaderWriter.pridelDalsiId(uzivatele);
-            Uzivatel uzivatel = new Uzivatel(name, id, password);
-            uzivatele.add(uzivatel);
-            System.out.println("Uzivatel pridan s ID: " + uzivatel.id());
-            ReaderWriter.ulozUzivatele(uzivatele);
-        } catch (IOException e) {
-            System.out.println("Chyba pri prideleni ID: " + e.getMessage());
+            Uzivatel uzivatel = sluzba.pridej(jmeno, heslo);
+            System.out.println("Uživatel přidán s ID: " + uzivatel.id());
+        } catch (IllegalArgumentException e) {
+            System.out.println(e.getMessage());
+        } finally {
+            Arrays.fill(heslo, '\0');
         }
     }
 }

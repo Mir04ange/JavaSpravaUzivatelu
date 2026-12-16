@@ -1,26 +1,31 @@
 package Ukol1;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.Scanner;
+import java.io.IOException;
 
 public class OdeberUzivatele {
-    public void run(ArrayList<Uzivatel> uzivatele, Scanner scanner) {
-        System.out.print("Zadej id: ");
-        int hledaneId = scanner.nextInt();
-        scanner.nextLine();
+    private final UzivatelSluzba sluzba;
+    private final Konzole konzole;
 
-        Iterator<Uzivatel> iterator = uzivatele.iterator();
-        while (iterator.hasNext()) {
-            Uzivatel uzivatel = iterator.next();
-            if (uzivatel.id() == hledaneId) {
-                iterator.remove();
-                System.out.println("Uzivatel odstraněn: " + uzivatel);
-                ReaderWriter.ulozUzivatele(uzivatele);
-                return;
-            }
+    public OdeberUzivatele(UzivatelSluzba sluzba, Konzole konzole) {
+        this.sluzba = sluzba;
+        this.konzole = konzole;
+    }
+
+    public void run() throws IOException {
+        String vstup = konzole.ctiRadek("Zadej ID: ");
+        if (vstup == null) {
+            return;
         }
-        System.out.println("Uzivatel nenalezen.");
-        ReaderWriter.ulozUzivatele(uzivatele);
+
+        try {
+            int id = Integer.parseInt(vstup.trim());
+            if (sluzba.odeber(id)) {
+                System.out.println("Uživatel byl odebrán.");
+            } else {
+                System.out.println("Uživatel nenalezen.");
+            }
+        } catch (NumberFormatException e) {
+            System.out.println("ID musí být celé číslo.");
+        }
     }
 }

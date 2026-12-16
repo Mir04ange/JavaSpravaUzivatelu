@@ -1,32 +1,44 @@
 package Ukol1;
 
-import java.util.ArrayList;
-import java.util.Scanner;
+import java.io.EOFException;
+import java.io.IOException;
 
 public class Aplikace {
     public void run() {
-        ArrayList<Uzivatel> uzivatele = ReaderWriter.nactiUzivatele();
-        Scanner scanner = new Scanner(System.in);
+        try {
+            Konzole konzole = new Konzole();
+            UzivatelSluzba sluzba = new UzivatelSluzba(new UzivatelRepository());
+            PridejUzivatele pridani = new PridejUzivatele(sluzba, konzole);
+            VyhledejUzivatele hledani = new VyhledejUzivatele(sluzba, konzole);
+            OdeberUzivatele odebrani = new OdeberUzivatele(sluzba, konzole);
 
-        while (true) {
-            System.out.println("Pridej uzivatele   1");
-            System.out.println("Vyhledej uzivatele  2");
-            System.out.println("odeber uzivatele    3");
-            System.out.println("Odejit 4");
+            while (true) {
+                System.out.println("\nPřidat uživatele   1");
+                System.out.println("Vyhledat uživatele 2");
+                System.out.println("Odebrat uživatele  3");
+                System.out.println("Ukončit            4");
 
-            int volba = scanner.nextInt();
-            scanner.nextLine();
-
-            switch (volba) {
-                case 1 -> new PridejUzivatele().run(uzivatele, scanner);
-                case 2 -> new VyhledejUzivatele().run(uzivatele, scanner);
-                case 3 -> new OdeberUzivatele().run(uzivatele, scanner);
-                case 4 -> {
-                    System.out.println("Odcházím...");
+                String vstup = konzole.ctiRadek("Volba: ");
+                if (vstup == null) {
                     return;
                 }
-                default -> System.out.println("Neplatná volba.");
+
+                switch (vstup.trim()) {
+                    case "1" -> pridani.run();
+                    case "2" -> hledani.run();
+                    case "3" -> odebrani.run();
+                    case "4" -> {
+                        System.out.println("Ukončuji aplikaci.");
+                        return;
+                    }
+                    default -> System.out.println("Neplatná volba.");
+                }
             }
+        } catch (EOFException e) {
+            System.out.println("\nVstup byl ukončen.");
+        } catch (IOException e) {
+            System.err.println("Aplikaci se nepodařilo bezpečně spustit nebo uložit data: "
+                    + e.getMessage());
         }
     }
 }
